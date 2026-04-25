@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:DinoTrike.MauiApp.ViewModels"
+             x:Class="DinoTrike.MauiApp.Pages.HomePage"
+             x:DataType="vm:HomeViewModel"
+             AutomationId="home-screen"
+             Title="Home">
+
+    <RefreshView IsRefreshing="{Binding IsBusy}"
+                 Command="{Binding RefreshCommand}">
+        <ScrollView>
+            <VerticalStackLayout Spacing="20" Padding="30" VerticalOptions="Center">
+
+                <Label Text="{Binding WelcomeMessage}"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center"
+                       AutomationId="welcome-label" />
+
+                <Label Text="Your MAUI app factory is ready."
+                       FontSize="16"
+                       HorizontalOptions="Center"
+                       TextColor="{StaticResource Gray400}" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

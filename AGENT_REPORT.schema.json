@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["version", "status", "summary"],
+  "properties": {
+    "version": { "const": 1 },
+    "status": { "enum": ["success", "partial", "failed"] },
+    "summary": { "type": "string", "maxLength": 200 },
+    "change_request_id": { "type": "string" },
+    "touched_files": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "touched_flows": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "migrations": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "packages_changed": { "type": "boolean" },
+    "notes": { "type": "string" }
+  }
+}

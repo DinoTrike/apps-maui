@@ -1,0 +1,27 @@
+<Project>
+  <ItemGroup>
+    <!-- MAUI -->
+    <PackageVersion Include="Microsoft.Maui.Controls" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.Maui.Controls.Compatibility" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="10.0.*" />
+
+    <!-- DevFlow (maui-labs) -->
+    <PackageVersion Include="Microsoft.Maui.DevFlow.Agent" Version="0.1.0-preview.*" />
+
+    <!-- MVVM & UI -->
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.*" />
+    <PackageVersion Include="CommunityToolkit.Maui" Version="10.*" />
+
+    <!-- Supabase -->
+    <PackageVersion Include="Supabase" Version="1.*" />
+
+    <!-- Sentry -->
+    <PackageVersion Include="Sentry.Maui" Version="5.*" />
+
+    <!-- Testing -->
+    <PackageVersion Include="xunit" Version="2.*" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.*" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.*" />
+    <PackageVersion Include="Moq" Version="4.*" />
+  </ItemGroup>
+</Project>

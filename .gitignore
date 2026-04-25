@@ -1,0 +1,39 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.vs/
+.vscode/
+*.DotSettings.user
+
+## MAUI
+*.apk
+*.aab
+*.ipa
+*.app
+
+## Build artifacts
+artifacts/
+publish/
+TestResults/
+
+## IDE
+.idea/
+*.swp
+*~
+
+## Secrets
+.env
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Supabase local
+supabase/.branches/
+supabase/.temp/
