@@ -6,8 +6,23 @@ on:
   workflow_dispatch:
 
 jobs:
-  typecheck-and-build:
+  discover-apps:
     runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.find.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: find
+        run: |
+          APPS=$(ls -d src/apps/*/ | xargs -I{} basename {} | jq -R -s -c 'split("\n")[:-1]')
+          echo "apps=$APPS" >> $GITHUB_OUTPUT
+
+  build:
+    needs: discover-apps
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: ${{ fromJson(needs.discover-apps.outputs.apps) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -26,10 +41,10 @@ jobs:
         run: maui android sdk install --accept-licenses --ci
 
       - name: Restore
-        run: dotnet restore
+        run: dotnet restore src/apps/${{ matrix.app }}/${{ matrix.app }}.csproj -p:TargetFramework=net10.0-android
 
       - name: Build
-        run: dotnet build -c Release --no-restore -p:TargetFramework=net10.0-android
+        run: dotnet build src/apps/${{ matrix.app }}/${{ matrix.app }}.csproj -c Release --no-restore -p:TargetFramework=net10.0-android
 
   unit-tests:
     runs-on: ubuntu-latest
@@ -41,11 +56,8 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Restore
-        run: dotnet restore src/App.Tests/App.Tests.csproj
-
-      - name: Test
-        run: dotnet test src/App.Tests/App.Tests.csproj --no-restore --verbosity normal --logger "trx;LogFileName=test-results.trx"
+      - name: Test all
+        run: dotnet test --verbosity normal --logger "trx;LogFileName=test-results.trx"
 
       - name: Upload test results
         if: always()
@@ -55,7 +67,11 @@ jobs:
           path: '**/*.trx'
 
   maestro-e2e:
+    needs: discover-apps
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: ${{ fromJson(needs.discover-apps.outputs.apps) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -81,7 +97,7 @@ jobs:
 
       - name: Build APK
         run: |
-          dotnet publish src/App/App.csproj \
+          dotnet publish src/apps/${{ matrix.app }}/${{ matrix.app }}.csproj \
             -f net10.0-android \
             -c Release \
             -p:AndroidPackageFormat=apk \
@@ -95,13 +111,13 @@ jobs:
       - name: Run Maestro smoke tests
         run: |
           adb install ./artifacts/*.apk
-          maestro test .maestro/smoke.yaml --format junit --output maestro-report.xml
+          maestro test src/apps/${{ matrix.app }}/.maestro/smoke.yaml --format junit --output maestro-report.xml
 
       - name: Upload Maestro report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: maestro-report
+          name: ${{ matrix.app }}-maestro-report
           path: maestro-report.xml
 
   supabase-diff:

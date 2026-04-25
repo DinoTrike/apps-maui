@@ -1,80 +1,77 @@
 # DinoTrike MAUI Apps
 
-.NET MAUI app factory: scaffold for building mobile apps with Supabase, Sentry, DevFlow, and CI/CD.
+.NET MAUI monorepo app factory: multiple apps sharing core infrastructure (Supabase, Sentry, DevFlow).
 
 ## Tech Stack
 
 - **.NET 10** / MAUI (Android, iOS, Mac Catalyst, Windows)
-- **CommunityToolkit.Mvvm** — MVVM pattern with source generators
+- **CommunityToolkit.Mvvm** — MVVM with source generators
 - **CommunityToolkit.Maui** — UI helpers and converters
 - **Supabase** (supabase-csharp) — auth, database, storage
-- **Sentry.Maui** — error tracking and performance monitoring
-- **Microsoft.Maui.DevFlow.Agent** — in-app automation agent (debug builds only)
+- **Sentry.Maui** — error tracking and performance
+- **Microsoft.Maui.DevFlow.Agent** — in-app automation agent (debug only)
 - **xUnit + Moq** — unit testing
-- **Maestro** — E2E testing (platform-agnostic)
+- **Maestro** — E2E testing (per-app)
 
 ## Project Structure
 
 ```
-src/App/              Main MAUI app
-src/App.Tests/        Unit tests (xUnit)
-supabase/             Local Supabase config + migrations
-.maestro/             E2E smoke tests
-.github/workflows/    CI/CD (deploy, pr, release)
+src/
+  apps/                    MAUI app projects (one per app)
+    VoxNotes/              First app
+  packages/                Shared class libraries
+    DinoTrike.Core/        Shared services (Auth, Supabase, config)
+  tests/                   Test projects
+    DinoTrike.Core.Tests/  Shared service tests
+    VoxNotes.Tests/        Per-app VM tests
 ```
 
 ## Commands
 
 ```bash
-# Restore and build
+# Build everything
 dotnet restore
-dotnet build -c Debug
+dotnet build
 
-# Run on Android
-dotnet build src/App/App.csproj -f net10.0-android -t:Run
+# Build specific app for Android
+dotnet build src/apps/VoxNotes/VoxNotes.csproj -f net10.0-android -c Debug
+
+# Run on connected device
+dotnet build src/apps/VoxNotes/VoxNotes.csproj -f net10.0-android -t:Run
 
 # Build release APK
-dotnet publish src/App/App.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk -o ./artifacts
+dotnet publish src/apps/VoxNotes/VoxNotes.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk -o ./artifacts
 
-# Run tests
-dotnet test src/App.Tests/App.Tests.csproj
+# Run all tests
+dotnet test
 
-# Maestro E2E
-maestro test .maestro/smoke.yaml
+# Run specific test project
+dotnet test src/tests/VoxNotes.Tests/VoxNotes.Tests.csproj
 
-# Supabase local
-supabase start
-supabase db diff --use-migra
-```
-
-## DevFlow (Debug builds)
-
-DevFlow agent is enabled in Debug builds via `builder.AddMauiDevFlowAgent()`.
-Use the `maui` CLI for environment setup:
-
-```bash
-dotnet tool install -g Microsoft.Maui.Cli
-maui doctor                              # Check environment
-maui android sdk install --accept-licenses
-maui android emulator create --name dev
-maui android emulator start --name dev
+# Maestro E2E (per-app)
+maestro test src/apps/VoxNotes/.maestro/smoke.yaml
 ```
 
 ## Architecture
 
-- **Shell routing** with auth guard (login vs main tabs)
-- **DI-first** — all services and view models registered in MauiProgram.cs
-- **Debug app identity isolation** — Debug builds use `.dev` suffix on ApplicationId
-- **SecureStorage** for session persistence (Supabase sessions)
+- **Monorepo** — `apps/` + `packages/` + `tests/` with per-directory `Directory.Build.props`
+- **DinoTrike.Core** targets `net10.0` (no MAUI dependency) — pure service interfaces and implementations
+- **Each app** targets platform TFMs, references DinoTrike.Core via `<ProjectReference>`
+- **DI registration** — shared services via `builder.Services.AddDinoTrikeCore(config)`, app-specific VMs/Pages registered per-app
+- **ISessionPersistor** abstraction — each app provides MAUI `SecureStorage` implementation
+- **IDinoTrikeConfig** interface — each app provides its own config (Supabase URL, Sentry DSN, etc.)
+- **Debug app identity isolation** — `.dev` suffix on ApplicationId in Debug builds
+- **DevFlow agent** enabled in Debug builds via `builder.AddMauiDevFlowAgent()`
+
+## Adding a New App
+
+1. Create `src/apps/NewApp/` — copy scaffold from VoxNotes, update namespaces and config
+2. Create `src/tests/NewApp.Tests/`
+3. Add both to `DinoTrike.MauiApps.sln`
+4. CI discovers it automatically via matrix strategy
 
 ## CI/CD
 
-- `deploy.yml` — builds Android APK on claude/*/feature/* branches
-- `pr.yml` — build + unit tests + Maestro E2E + Supabase diff
-- `release.yml` — signed AAB/IPA on version tags
-
-## Conventions
-
-- One ViewModel per Page, injected via constructor DI
-- AutomationId on all interactive elements (for Maestro)
-- Environment config via `AppSettings.cs` (reads env vars)
+- `deploy.yml` — builds Android APK on claude/feature branches (parameterized per-app)
+- `pr.yml` — discovers all apps, builds + unit tests + Maestro E2E + Supabase diff
+- `release.yml` — signed AAB/IPA on version tags (parameterized per-app)

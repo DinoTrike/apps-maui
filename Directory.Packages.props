@@ -12,6 +12,9 @@
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.*" />
     <PackageVersion Include="CommunityToolkit.Maui" Version="10.*" />
 
+    <!-- DI -->
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.*" />
+
     <!-- Supabase -->
     <PackageVersion Include="Supabase" Version="1.*" />
 

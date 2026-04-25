@@ -1,0 +1,17 @@
+appId: com.dinotrike.voxnotes
+---
+- launchApp:
+    clearState: true
+
+- assertVisible:
+    id: "login-screen"
+
+- assertVisible: "DinoTrike"
+
+- assertVisible: "Sign in with your email"
+
+- assertVisible:
+    id: "email-input"
+
+- assertVisible:
+    id: "sign-in-button"

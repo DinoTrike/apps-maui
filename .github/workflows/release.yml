@@ -5,6 +5,13 @@ on:
     tags: ['v*']
   workflow_dispatch:
     inputs:
+      app:
+        description: 'App to release'
+        required: true
+        default: 'VoxNotes'
+        type: choice
+        options:
+          - VoxNotes
       platform:
         description: 'Target platform'
         required: true
@@ -19,6 +26,8 @@ jobs:
   build-android:
     if: github.event_name == 'push' || inputs.platform == 'android' || inputs.platform == 'all'
     runs-on: ubuntu-latest
+    env:
+      APP: ${{ inputs.app || 'VoxNotes' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -41,12 +50,12 @@ jobs:
 
       - name: Build signed AAB
         run: |
-          dotnet publish src/App/App.csproj \
+          dotnet publish src/apps/${{ env.APP }}/${{ env.APP }}.csproj \
             -f net10.0-android \
             -c Release \
             -p:AndroidPackageFormat=aab \
             -p:AndroidKeyStore=true \
-            -p:AndroidSigningKeyStore=../../release.keystore \
+            -p:AndroidSigningKeyStore=${{ github.workspace }}/release.keystore \
             -p:AndroidSigningKeyAlias=${{ secrets.ANDROID_KEY_ALIAS }} \
             -p:AndroidSigningKeyPass=${{ secrets.ANDROID_KEY_PASSWORD }} \
             -p:AndroidSigningStorePass=${{ secrets.ANDROID_KEYSTORE_PASSWORD }} \
@@ -55,7 +64,7 @@ jobs:
       - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
-          name: android-release-aab
+          name: ${{ env.APP }}-android-release-aab
           path: ./artifacts/*.aab
 
       - name: Create GitHub Release
@@ -68,6 +77,8 @@ jobs:
   build-ios:
     if: (github.event_name == 'push' || inputs.platform == 'ios' || inputs.platform == 'all')
     runs-on: macos-latest
+    env:
+      APP: ${{ inputs.app || 'VoxNotes' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -81,7 +92,7 @@ jobs:
 
       - name: Build iOS
         run: |
-          dotnet publish src/App/App.csproj \
+          dotnet publish src/apps/${{ env.APP }}/${{ env.APP }}.csproj \
             -f net10.0-ios \
             -c Release \
             -p:ArchiveOnBuild=true \
@@ -92,5 +103,5 @@ jobs:
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: ios-release-ipa
+          name: ${{ env.APP }}-ios-release-ipa
           path: ./artifacts/*.ipa

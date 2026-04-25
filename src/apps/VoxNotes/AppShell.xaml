@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:pages="clr-namespace:DinoTrike.Apps.VoxNotes.Pages"
+       x:Class="DinoTrike.Apps.VoxNotes.AppShell"
+       FlyoutBehavior="Disabled">
+
+    <!-- Auth route (not in tabs) -->
+    <ShellContent Route="login"
+                  ContentTemplate="{DataTemplate pages:LoginPage}"
+                  Shell.TabBarIsVisible="False" />
+
+    <!-- Main app tabs -->
+    <TabBar Route="main" x:Name="MainTabs">
+        <ShellContent Route="home"
+                      Title="Home"
+                      Icon="{OnPlatform Default='home.png'}"
+                      ContentTemplate="{DataTemplate pages:HomePage}" />
+        <ShellContent Route="settings"
+                      Title="Settings"
+                      Icon="{OnPlatform Default='settings.png'}"
+                      ContentTemplate="{DataTemplate pages:SettingsPage}" />
+    </TabBar>
+
+</Shell>

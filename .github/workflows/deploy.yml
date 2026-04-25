@@ -4,6 +4,14 @@ on:
   push:
     branches: ['claude/**', 'feature/**']
   workflow_dispatch:
+    inputs:
+      app:
+        description: 'App to build'
+        required: true
+        default: 'VoxNotes'
+        type: choice
+        options:
+          - VoxNotes
 
 concurrency:
   group: deploy-${{ github.ref }}
@@ -12,6 +20,9 @@ concurrency:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: ${{ github.event.inputs.app && fromJson(format('["{0}"]', github.event.inputs.app)) || fromJson('["VoxNotes"]') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -30,11 +41,11 @@ jobs:
         run: maui android sdk install --accept-licenses --ci
 
       - name: Restore
-        run: dotnet restore src/App/App.csproj -p:TargetFramework=net10.0-android
+        run: dotnet restore src/apps/${{ matrix.app }}/${{ matrix.app }}.csproj -p:TargetFramework=net10.0-android
 
       - name: Build APK
         run: |
-          dotnet publish src/App/App.csproj \
+          dotnet publish src/apps/${{ matrix.app }}/${{ matrix.app }}.csproj \
             -f net10.0-android \
             -c Release \
             -p:AndroidPackageFormat=apk \
@@ -43,7 +54,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: android-preview-apk
+          name: ${{ matrix.app }}-android-preview-apk
           path: ./artifacts/*.apk
           retention-days: 14
 
@@ -63,6 +74,6 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: pr.number,
-                body: `📱 **Android preview APK built!**\n\nDownload from [Actions artifacts](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`
+                body: `**${{ matrix.app }}** Android preview APK built!\n\nDownload from [Actions artifacts](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`
               });
             }
